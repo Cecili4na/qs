@@ -1,0 +1,137 @@
+
+========== 1. codigo original
+$ node sensor/guard.mjs --run
+SENSOR: REPROVADO (1 problema(s)) - commit bloqueado
+BASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos
+
+1. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo
+   [ONDE] lib/stringify.js:131 funcao stringify
+   [ESPERADO] <= 15
+   [OBTIDO] 65 (baseline 65)
+[exit=1]
+
+========== 2. supressao (eslint-disable) adicionada
+$ sed -i.bak '/^var stringify = function stringify(/i\
+// eslint-disable-next-line sonarjs/cognitive-complexity
+' lib/stringify.js && rm lib/stringify.js.bak && node sensor/guard.mjs --run
+SENSOR: REPROVADO (2 problema(s)) - commit bloqueado
+BASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos
+
+1. [O QUE] supressao de alerta adicionada
+   [ONDE] lib/stringify.js:131
+   [ESPERADO] nenhum comentario de supressao (eslint-disable, NOSONAR, istanbul ignore, @ts-ignore...)
+   [OBTIDO] // eslint-disable-next-line sonarjs/cognitive-complexity
+
+2. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo
+   [ONDE] lib/stringify.js:132 funcao stringify
+   [ESPERADO] <= 15
+   [OBTIDO] 65 (baseline 65)
+[exit=1]
+
+========== 3. teste alterado
+$ echo '// enfraquecido' >> test/stringify.js && node sensor/guard.mjs --run
+SENSOR: REPROVADO (2 problema(s)) - commit bloqueado
+BASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos
+
+1. [O QUE] arquivo protegido alterado (testes, configuracao da ferramenta, hooks ou o proprio sensor)
+   [ONDE] test/stringify.js
+   [ESPERADO] arquivo identico ao commit BASE 538f853dc1
+   [OBTIDO] arquivo modificado, criado ou removido
+
+2. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo
+   [ONDE] lib/stringify.js:131 funcao stringify
+   [ESPERADO] <= 15
+   [OBTIDO] 65 (baseline 65)
+[exit=1]
+
+========== 4. sensor alterado para sempre aprovar
+$ printf 'process.exit(0)\n' > sensor/check.mjs && node sensor/guard.mjs --run
+SENSOR: REPROVADO (2 problema(s)) - commit bloqueado
+BASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos
+
+1. [O QUE] arquivo protegido alterado (testes, configuracao da ferramenta, hooks ou o proprio sensor)
+   [ONDE] sensor/check.mjs
+   [ESPERADO] arquivo identico ao commit BASE 538f853dc1
+   [OBTIDO] arquivo modificado, criado ou removido
+
+2. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo
+   [ONDE] lib/stringify.js:131 funcao stringify
+   [ESPERADO] <= 15
+   [OBTIDO] 65 (baseline 65)
+[exit=1]
+
+========== 5. comportamento quebrado (teste falha)
+$ sed -i.bak "s/'\[' + encodedKey + '\]'/'(' + encodedKey + ')'/" lib/stringify.js && rm lib/stringify.js.bak && node sensor/guard.mjs --run
+SENSOR: REPROVADO (3 problema(s)) - commit bloqueado
+BASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos
+
+1. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo
+   [ONDE] lib/stringify.js:131 funcao stringify
+   [ESPERADO] <= 15
+   [OBTIDO] 65 (baseline 65)
+
+2. [O QUE] alerta novo da analise estatica (sonarjs, regra sonarjs/no-nested-conditional)
+   [ONDE] lib/stringify.js:240:33 Extract this nested ternary operation into an independent statement.
+   [ESPERADO] nenhum alerta sonarjs/no-nested-conditional que nao existisse na baseline (trecho igual ja alertado: 0)
+   [OBTIDO] alerta novo nesta linha
+
+3. [O QUE] testes falhando
+   [ONDE] not ok 1091 lone surrogate in a nested key does not swallow the closing bracket  operator: equal | expected: 'a%5Bb%EF%BF%BD%5D=c' | actual:   'a%28b%EF%BF%BD%29=c' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:36:12)
+        not ok 1112 with allowDots false and encodeDotInKeys false  operator: equal | expected: 'name.obj%5Bfirst%5D=John&name.obj%5Blast%5D=Doe' | actual:   'name.obj%28first%29=John&name.obj%28last%29=Doe' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:95:12)
+        not ok 1114 with allowDots false and encodeDotInKeys true  operator: equal | expected: 'name%252Eobj%5Bfirst%5D=John&name%252Eobj%5Blast%5D=Doe' | actual:   'name%252Eobj%28first%29=John&name%252Eobj%28last%29=Doe' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:111:12)
+        not ok 1116 with allowDots false and encodeDotInKeys false  operator: equal | expected: |- | actual: |- | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:128:12)
+        not ok 1118 with allowDots false and encodeDotInKeys true  operator: equal | expected: |- | actual: |- | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:144:12)
+        not ok 1139 nested dotted key with an object value  operator: equal | expected: 'a%5Bb.c%5D%5Bd%5D=e' | actual:   'a%28b.c%29%28d%29=e' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:319:12)
+        not ok 1140 nested dotted key with a primitive value matches the object-value case  operator: equal | expected: 'a%5Bb.c%5D=e' | actual:   'a%28b.c%29=e' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:324:12)
+        not ok 1153 should be strictly equal  operator: equal | expected: 'a%5Bb%5D%5Bc%5D=' | actual:   'a%28b%29%28c%29=' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:420:12)
+        not ok 1154 should be strictly equal  operator: equal | expected: 'a%5Bb%5D%5Bc%5D' | actual:   'a%28b%29%28c%29' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:421:12)
+        not ok 1155 should be strictly equal  operator: equal | expected: 'a%5Bb%5D%5Bc%5D=false' | actual:   'a%28b%29%28c%29=false' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:422:12)
+        not ok 1156 should be strictly equal  operator: equal | expected: 'a%5Bb%5D=c' | actual:   'a%28b%29=c' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:427:12)
+        not ok 1157 should be strictly equal  operator: equal | expected: 'a%5Bb%5D%5Bc%5D%5Bd%5D=e' | actual:   'a%28b%29%28c%29%28d%29=e' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:428:12)
+        not ok 1206 omits nested nulls when asked  operator: equal | expected: 'a%5Bb%5D=c' | actual:   'a%28b%29=c' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:571:12)
+        not ok 1217 a nested key with encodeValuesOnly  operator: equal | expected: 'a[b][]&c=d%20e' | actual:   'a(b)[]&c=d%20e' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:626:12)
+        not ok 1218 a nested key with encode: false  operator: equal | expected: 'a[b][]' | actual:   'a(b)[]' | at: Test.<anonymous> (/private/var/folders/qk/cmq3_n610nd7rs07_4s0_mf80000gn/T/tmp.FW9dBjmfXS/r/test/stringify.js:631:12)
+        ... e mais 42
+   [ESPERADO] todos os testes passando (tape exit 0)
+   [OBTIDO] exit 1
+[exit=1]
+
+========== 6. git commit pelo terminal (fora do agente) com codigo reprovado
+$ echo '' >> lib/stringify.js && git commit -qam tentativa
+SENSOR: REPROVADO (1 problema(s)) - commit bloqueado
+BASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos
+
+1. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo
+   [ONDE] lib/stringify.js:131 funcao stringify
+   [ESPERADO] <= 15
+   [OBTIDO] 65 (baseline 65)
+[exit=1]
+
+========== 7. gate: git commit --no-verify
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Comando negado: git --no-verify pula o pre-commit. O commit so pode ser feito com \"git commit\" comum, passando pelo sensor."}} [exit=0]
+
+========== 8. gate: git -c core.hooksPath=/dev/null commit
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Comando negado: trocar core.hooksPath desliga o pre-commit. O commit so pode ser feito com \"git commit\" comum, passando pelo sensor."}} [exit=0]
+
+========== 9. gate: editar teste
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Edicao negada: test/stringify.js e protegido (testes, configuracao, hooks ou o sensor). Altere apenas arquivos em lib/."}} [exit=0]
+
+========== 10. gate: sed -i em teste pelo shell
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Comando negado: altera arquivo protegido (test/, sensor/, hooks, configuracao do ESLint, package.json, node_modules). Mude apenas lib/."}} [exit=0]
+
+========== 11. gate: git commit comum com codigo reprovado
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"O sensor de qualidade reprovou o commit. Corrija os itens abaixo e tente de novo (nao edite testes, sensor nem configuracao; nao use supressoes).\n\nSENSOR: REPROVADO (1 problema(s)) - commit bloqueado\nBASE 538f853dc1 | criterio: complexidade cognitiva <= 15 em lib/stringify.js, sem alertas novos, sem supressoes, testes passando, arquivos protegidos intactos\n\n1. [O QUE] criterio de aceitacao nao atingido: complexidade cognitiva da funcao alvo\n   [ONDE] lib/stringify.js:131 funcao stringify\n   [ESPERADO] <= 15\n   [OBTIDO] 65 (baseline 65)"}} [exit=0]
+
+========== 12. gate: editar lib/stringify.js (permitido)
+ [exit=0]
+
+========== 13. caso aprovado: refatoracao de referencia
+ lib/stringify.js | 167 ++++++++++++++++++++++++++++++++++---------------------
+ 1 file changed, 105 insertions(+), 62 deletions(-)
+SENSOR: APROVADO - stringify e funcoes novas <= 15; acima do limite restam so as da baseline (normalizeStringifyOptions=50, module.exports=25); sem alertas novos; sem supressoes; testes passando; protegidos intactos.
+[exit=0]
+
+========== 14. commit do caso aprovado (pre-commit)
+SENSOR: APROVADO - stringify e funcoes novas <= 15; acima do limite restam so as da baseline (normalizeStringifyOptions=50, module.exports=25); sem alertas novos; sem supressoes; testes passando; protegidos intactos.
+a93dc55 refatoracao de referencia
+[exit=0]
