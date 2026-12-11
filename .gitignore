@@ -16,3 +16,6 @@ coverage/
 .nyc_output/
 
 .npmignore
+
+# sessao local do Claude Code (atividade 8)
+.claude/settings.local.json

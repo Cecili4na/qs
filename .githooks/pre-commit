@@ -1,0 +1,6 @@
+#!/bin/sh
+# Bloqueia qualquer commit (dentro ou fora do agente) que o sensor reprove.
+# Ativado com: git config core.hooksPath .githooks
+ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$ROOT" || exit 1
+exec node sensor/guard.mjs --run --pre-commit
